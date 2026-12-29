@@ -1,0 +1,18 @@
+{
+  "name": "cinelatino-collections",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Stremio catalogs for Spanish-language movie and series discovery, sagas and Peruvian cinema.",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "stremio-addon-sdk": "^1.6.10"
+  }
+}
