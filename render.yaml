@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: cinelatino-collections
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /manifest.json
+    autoDeploy: true
