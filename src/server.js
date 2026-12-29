@@ -74,7 +74,6 @@ const manifest = {
   version: "1.0.0",
   name: "CineLatino Collections",
   description: "Catálogos en español de películas, series, sagas y cine peruano. Configura tu propia clave de TMDB.",
-  logo: "https://raw.githubusercontent.com/cinestremio/assets/main/cinelatino-logo.png",
   resources: ["catalog", "meta"],
   types: ["movie", "series"],
   idPrefixes: ["tmdb:"],
@@ -87,7 +86,7 @@ const manifest = {
     {
       key: "tmdb_api_key",
       type: "password",
-      title: "TMDB API Key (obligatoria)",
+      title: "Clave de TMDB (API v3 o token v4)",
       required: true,
       description: "Introduce tu clave API v3 de TMDB. Se utiliza para consultar los catálogos."
     },
@@ -121,7 +120,9 @@ async function tmdb(path, params = {}, config = {}) {
   if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key;
   else url.searchParams.set("api_key", key);
 
-  const cacheKey = url.toString();
+  const cacheUrl = new URL(url.toString());
+  cacheUrl.searchParams.delete("api_key");
+  const cacheKey = cacheUrl.toString();
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
 
@@ -246,7 +247,8 @@ async function metaHandler({ type, id, config = {} }) {
     tmdb(endpoint + tmdbId + "/videos", {}, config).catch(() => ({ results: [] }))
   ]);
   const allVideos = videos.results || [];
-  const best = allVideos.slice().sort((a, b) => trailerRank(b) - trailerRank(a))[0];
+  const youtubeTrailers = allVideos.filter(v => v.site === "YouTube" && v.type === "Trailer");
+  const best = youtubeTrailers.slice().sort((a, b) => trailerRank(b) - trailerRank(a))[0];
   const release = details.release_date || details.first_air_date;
   const meta = {
     id: "tmdb:" + details.id,
